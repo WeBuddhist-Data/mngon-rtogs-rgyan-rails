@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "1-SOURCES/Text/མངོན་རྟོགས་རྒྱན།.md",
+                "file": "1-SOURCES/Commentaries/ཕར་ཕྱིན་ལུང་གི་སྙེ་མ།.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "མངོན་རྟོགས་རྒྱན།"
+              "title": "ཕར་ཕྱིན་ལུང་གི་སྙེ་མ།"
             }
           }
         ]
@@ -199,6 +199,8 @@
   },
   "active": "9af78cc0245c4384",
   "lastOpenFiles": [
+    "1-SOURCES/Text/མངོན་རྟོགས་རྒྱན།.md",
+    "0-INBOX/temp/transclusion-review-lung-gi-snye-ma.md",
     "1-SOURCES/Commentaries/ཕར་ཕྱིན་ལུང་གི་སྙེ་མ།.md",
     "0-INBOX/TOCs/ཕར་ཕྱིན་ལུང་གི་སྙེ་མ།-toc-tree.md",
     "0-INBOX/TOCs/ཕར་ཕྱིན་ལུང་གི་སྙེ་མ།-toc-tree-anchored.md",
@@ -221,7 +223,6 @@
     "0-INBOX/temp/TOC-lung-gi-snye-ma/ingest/alignment.json",
     "0-INBOX/temp/TOC-lung-gi-snye-ma/ingest",
     "4-SYSTEM/Skills/tag-inline-toc/SKILL.md",
-    "1-SOURCES/Text/མངོན་རྟོགས་རྒྱན།.md",
     "1-SOURCES/Commentaries/ལེགས་བཤད་གསེར་ཕྲེང་། སྟོད་ཆ།.md",
     "1-SOURCES/Commentaries/ལེགས་བཤད་གསེར་ཕྲེང་། སྨད་ཆ།.md",
     "1-SOURCES/Commentaries/ཤེས་རབ་ཀྱི་ཕ་རོལ་ཏུ་ཕྱིན་པའི་མན་ངག་གི་བསྟན་བཅོས་མངོན་པར་རྟོགས་པའི་རྒྱན་ཞེས་བྱ་བའི་འགྲེལ་པ།.md",
@@ -233,7 +234,6 @@
     "conflict-files-obsidian-git.md",
     "1-SOURCES/Commentaries/རྣམ་བཤད་སྙིང་རྒྱན།.md",
     "0-INBOX/temp/toc-candidates-rnam-bshad-snying-rgyan.md",
-    "0-INBOX/temp/toc-enumerations-lung-gi-snye-ma.md",
-    "0-INBOX/temp/toc-enumerations-rnam-bshad-snying-rgyan.md"
+    "0-INBOX/temp/toc-enumerations-lung-gi-snye-ma.md"
   ]
 }
