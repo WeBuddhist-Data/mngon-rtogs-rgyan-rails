@@ -136,8 +136,30 @@ def find_best(stanza, comm_norm, taken, cand_idx):
     if best is None: return None, 0
     return best[1], best[2]
 
-BLOCK_ID_RE = re.compile(r'\^([IVXLCDM]+|\d+)-(\d+)\s*$')
-BLOCK_ID_STRIP_RE = re.compile(r'\^(?:[IVXLCDM]+|\d+)-\d+\s*$')
+# Chapter label: digits (^1-4), upper-case Roman front matter (^I-1, ^II-3), or
+# lower-case letters for back matter (^a-1, ^b-2). Uppercase letters other
+# than Roman numerals are accepted too, so a vault-specific label never makes
+# a verse silently invisible.
+ID_LABEL = r'(?:\d+|[A-Za-z]+)'
+BLOCK_ID_RE = re.compile(r'\^(' + ID_LABEL + r')-(\d+)\s*$')
+BLOCK_ID_STRIP_RE = re.compile(r'\^' + ID_LABEL + r'(?:-\d+)?\s*$')
+TRANS_ID_RE = re.compile(r'#\^(' + ID_LABEL + r'-\d+)\]\]')
+
+def read_text(path):
+    """Read a file as text, tolerating a stray truncated final byte. Returns
+    (text_with_LF_newlines, newline) so the file can be written back with the
+    line endings it already had."""
+    raw = open(path, 'rb').read().decode('utf-8', 'replace')
+    nl = '\r\n' if '\r\n' in raw else '\n'
+    return raw.replace('\r\n', '\n'), nl
+
+def write_text(path, text, nl):
+    """Write in binary mode so Windows never translates '\\n' to '\\r\\n' on top
+    of the file's own line endings (text mode on Windows did exactly that,
+    doubling up carriage returns on every run)."""
+    data = text.replace('\n', nl) if nl != '\n' else text
+    open(path, 'wb').write(data.encode('utf-8'))
+    open(path, encoding='utf-8').read()  # validate decode
 
 def roman_to_int(r):
     vals = {'I': 1, 'V': 5, 'X': 10, 'L': 50, 'C': 100, 'D': 500, 'M': 1000}
@@ -154,7 +176,9 @@ def chapter_sort_key(ch):
     the numbered chapters, in their own Roman-numeral order."""
     if ch.isdigit():
         return (1, int(ch))
-    return (0, roman_to_int(ch))
+    if ch.isupper() and all(c in 'IVXLCDM' for c in ch):
+        return (0, roman_to_int(ch))
+    return (2, ch)  # back matter (^a-1, ^b-1, ...) sorts after the chapters
 
 def find_embedded_single_line(line, comm_norm, taken):
     """Fallback for a single-line root stanza (title lines, the opening
@@ -182,10 +206,21 @@ def find_embedded_single_line(line, comm_norm, taken):
     return best[1] if best else None
 
 def parse_root_verses(path, chapter):
-    lines = open(path, encoding='utf-8').read().split('\n')
+    lines = read_text(path)[0].split('\n')
     verses = {}; cur = []
     for ln in lines:
+        # A markdown heading is editorial structure, not a verse: its ^N-0
+        # block ID must never be read as a verse ID. Without this check the
+        # heading's ID closed off whatever untagged lines sat above it (e.g. the
+        # previous chapter's colophon) and reported them as a phantom verse
+        # ^N-0. Content IDs start at 1, so ^N-0 is never a verse either way.
+        if ln.lstrip().startswith('#'):
+            cur = []
+            continue
         m = BLOCK_ID_RE.search(ln)
+        if m and int(m.group(2)) == 0:
+            cur = []
+            continue
         tp = BLOCK_ID_STRIP_RE.sub('', ln).strip()
         if tp and not tp.startswith('#') and not tp.startswith('!['):
             cur.append(tp)
@@ -210,14 +245,15 @@ def main():
     a = ap.parse_args()
 
     verses = parse_root_verses(a.root, a.chapter)
-    comm_raw = open(a.commentary, encoding='utf-8').read().split('\n')
+    comm_text, comm_nl = read_text(a.commentary)
+    comm_raw = comm_text.split('\n')
     comm_norm = [norm(x) for x in comm_raw]
     cand_idx = build_cand_index(comm_norm)
 
     existing = set()
     for ln in comm_raw:
         if '![[' in ln:
-            for mm in re.finditer(r'#\^([IVXLCDM]+-\d+|\d+-\d+)\]\]', ln):
+            for mm in TRANS_ID_RE.finditer(ln):
                 existing.add(mm.group(1))
 
     insertions = []; unplaced = []; taken = set()
@@ -250,8 +286,7 @@ def main():
         out = comm_raw[:]
         for li, vid in sorted(insertions, reverse=True):
             out[li:li] = ["![[%s#^%s]]" % (a.link_base, vid)]
-        open(a.commentary, 'w', encoding='utf-8').write('\n'.join(out))
-        open(a.commentary, encoding='utf-8').read()  # validate decode
+        write_text(a.commentary, '\n'.join(out), comm_nl)
         print("APPLIED %d insertions" % len(insertions))
 
 if __name__ == '__main__':

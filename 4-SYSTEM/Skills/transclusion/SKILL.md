@@ -135,7 +135,9 @@ Stages 2 and 3 assume the transclusions already exist (Stage 1 has run, or they 
 | `link-base` | The base of the transclusion link, exactly as it should appear inside `![[ … #^N-V]]`. The skill uses the short Obsidian link form. | `1-SOURCES/Text/<root-text>.md` |
 | `chapter` | Optional. A single chapter label to scope the run, or `all` (default). Accepts a plain chapter number or a Roman-numeral front-matter label (see below). | `1`, `I`, `all` |
 
-**Chapter labels aren't always numeric.** Some root files in this vault give the pre-chapter-1 front matter (Sanskrit title line, Tibetan title line, opening homage) Roman-numeral block IDs — `^I-1`, `^I-2`, `^I-3` — instead of the generic `^0-N` convention. All three scripts recognize `^[IVXLCDM]+-N` alongside `^N-V`, and `--chapter` accepts either form (`--chapter I` scopes to the Roman-numeral front matter). Roman-numeral chapters sort before chapter 1 in reports.
+**Chapter labels aren't always numeric.** Some root files in this vault give the pre-chapter-1 front matter (Sanskrit title line, Tibetan title line, opening homage) Roman-numeral block IDs — `^I-1`, `^I-2`, `^I-3` — instead of the generic `^0-N` convention. Back matter may likewise use lower-case letter labels — e.g. `^a-1`, `^a-2` for a closing summary and `^b-1` for the colophon. All three scripts recognize any letter label (`^[A-Za-z]+-N`) alongside `^N-V`, and `--chapter` accepts any of these forms (`--chapter I` scopes to the Roman-numeral front matter, `--chapter a` to that back-matter section). Roman-numeral chapters sort before chapter 1 in reports, letter-labelled back matter after the last chapter.
+
+**Heading IDs are never verses.** A markdown heading's own block ID (`## … ^2-0`) is editorial structure: Stage 1 skips heading lines entirely and never treats a `-0` ID as a verse. (Before this was fixed, each heading ID swallowed the untagged line above it — typically the previous chapter's colophon — and was reported as a phantom verse `^2-0`.)
 
 ---
 
@@ -296,7 +298,9 @@ Contrast: where the line above the transclusion is a connector (`དེའི་
 5. **Always dry-run first.** Run each stage without `--apply` (`--report` for Stage 2, plain dry-run for Stages 1 and 3), read the report, then apply. For Stage 1, hand-resolve every `UNPLACED` verse before moving on. A single-line root segment (title lines, the opening homage, a colophon line) that stays `UNPLACED` after the fallback pass usually means the commentary only paraphrases it rather than using its actual wording - place it by hand right before the passage that discusses it (prefer the line that most directly restates or quotes it; if that passage opens with its own heading, placing the transclusion right before the heading is also reasonable for a front-matter segment with no verse-style prose exposition of its own).
 6. **Run the stages in order** (1 → 2 → 3) for a fresh commentary. Stages 2 and 3 may be run independently on a commentary that already has transclusions.
 7. **Lenient read, clean write.** The scripts read the commentary leniently (so a stray truncated final byte does not abort a run) and re-validate the UTF-8 decode after writing. If a prior tool clipped the final colophon byte, repair the last line from a known-good backup before applying.
-8. **Idempotent end-to-end.** Running Stages 2 and 3 again on an already-processed commentary makes no further changes.
+8. **Idempotent end-to-end.** Running Stages 2 and 3 again on an already-processed commentary makes no further changes. Stage 2 repeats its pass internally until nothing moves — stacked transclusions need more than one pass, because the lower one can only reach the sa-bcad once the upper one has moved away — so a single run gives the final result.
+9. **Line endings are preserved.** All three scripts write in binary mode and keep the file's own line endings (LF or CRLF). (Earlier versions wrote in text mode, which on Windows added a `` before every `
+` on each run — doubling carriage returns when stages were chained.)
 
 ---
 
@@ -312,7 +316,7 @@ Contrast: where the line above the transclusion is a connector (`དེའི་
 
 ### Completion check
 
-- [ ] Root confirmed to have `^N-V` (or `^[Roman numeral]-V` front-matter) block IDs; commentary confirmed in `1-SOURCES/`
+- [ ] Root confirmed to have `^N-V` (or `^[Roman numeral]-V` front-matter / `^[letters]-V` back-matter) block IDs; commentary confirmed in `1-SOURCES/`
 - [ ] Stage 1: every verse placed (by the matcher or, for a single-line title/homage/colophon segment, by hand) or explicitly left `UNPLACED` with a reason; transclusions = unique ids = root verse count; no duplicates
 - [ ] Stage 2: every transclusion sits right before its verse's own sa-bcad block when one exists, and right before the verse otherwise; no sa-bcad block wrongly identified or missed
 - [ ] Stage 3: exactly one blank line immediately before and after every transclusion; no blank lines added or removed anywhere else

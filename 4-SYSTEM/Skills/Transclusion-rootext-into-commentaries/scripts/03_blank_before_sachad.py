@@ -23,16 +23,22 @@ line anywhere else in the file is affected. A transclusion at the very start
 or very end of the file gets no leading/trailing blank (there is nothing on
 that side to separate it from).
 
-Idempotent: running this twice makes no further changes.
+Idempotent: running this twice makes no further changes. The file's own line
+endings (LF or CRLF) are preserved.
 
 Usage:
   python3 03_blank_before_sachad.py --commentary <path>          # dry run
   python3 03_blank_before_sachad.py --commentary <path> --apply
 """
-import re, argparse
+import re, sys, argparse
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+
+# Chapter label: digits (^1-4), Roman front matter (^I-1), letters for back matter (^a-1).
+TRANS_RE = re.compile(r'#\^(\d+|[A-Za-z]+)-(\d+)\]\]')
 
 def is_trans(line):
-    return bool(line.strip().startswith('![[') and re.search(r'#\^([IVXLCDM]+|\d+)-(\d+)\]\]', line))
+    return bool(line.strip().startswith('![[') and TRANS_RE.search(line))
 
 def main():
     ap = argparse.ArgumentParser()
@@ -41,7 +47,8 @@ def main():
     a = ap.parse_args()
 
     raw = open(a.commentary, 'rb').read().decode('utf-8', 'replace')
-    ls = raw.split('\n')
+    nl = '\r\n' if '\r\n' in raw else '\n'
+    ls = raw.replace('\r\n', '\n').split('\n')
     n = len(ls)
 
     out = []
@@ -82,7 +89,11 @@ def main():
     print("blank lines added before: %d   added after: %d   collapsed: %d" %
           (added_before, added_after, collapsed))
     if a.apply:
-        open(a.commentary, 'w', encoding='utf-8').write('\n'.join(out))
+        data = '\n'.join(out)
+        if nl != '\n':
+            data = data.replace('\n', nl)
+        # binary write: text mode on Windows would add a '\r' before every '\n'
+        open(a.commentary, 'wb').write(data.encode('utf-8'))
         open(a.commentary, encoding='utf-8').read()  # validate decode
         print("APPLIED")
 

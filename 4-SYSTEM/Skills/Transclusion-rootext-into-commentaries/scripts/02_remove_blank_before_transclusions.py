@@ -96,15 +96,22 @@ blank-line spacing around the (possibly moved) transclusion is Stage 3's job
 (03_blank_before_sachad.py, which now normalizes one blank line before AND
 after every transclusion).
 
-Idempotent: running this twice does not move an already-repositioned
-transclusion again, because the line now sitting directly above it (whatever
-preceded the sa-bcad block) is no longer itself structural.
+Idempotent: one run repeats its pass internally until nothing moves (stacked
+transclusions need more than one pass - the lower one can only move once the
+upper one has gone), so running the script again makes no further change.
+The file's own line endings (LF or CRLF) are preserved.
 
 Usage:
   python3 02_remove_blank_before_transclusions.py --commentary <path> [--chapter N|all] --report   # dry run
   python3 02_remove_blank_before_transclusions.py --commentary <path> [--chapter N|all] --apply
 """
-import re, argparse
+import re, sys, argparse
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+
+# Verse transclusion: chapter label is digits (^1-4), Roman front matter
+# (^I-1) or letters for back matter (^a-1).
+TRANS_RE = re.compile(r'#\^(\d+|[A-Za-z]+)-(\d+)\]\]')
 
 ORD = ['དང་པོ','གཉིས་པ','གསུམ་པ','བཞི་པ','ལྔ་པ','དྲུག་པ','བདུན་པ','བརྒྱད་པ','དགུ་པ','བཅུ་པ']
 CONNECTORS = ['དེའི་རྗེས་སུ།','དེའི་འཐད་པར།','དེའི་འཐད་པ་ནི།']
@@ -212,48 +219,72 @@ def main():
     ap.add_argument('--apply', action='store_true')
     a = ap.parse_args()
 
-    ls = open(a.commentary, 'rb').read().decode('utf-8', 'replace').split('\n')
+    raw = open(a.commentary, 'rb').read().decode('utf-8', 'replace')
+    nl = '\r\n' if '\r\n' in raw else '\n'
+    ls0 = raw.replace('\r\n', '\n').split('\n')
 
-    trans = []  # (original index, vid)
-    for i, l in enumerate(ls):
-        m = re.search(r'#\^([IVXLCDM]+|\d+)-(\d+)\]\]', l)
+    # Run passes until nothing moves. A single pass is not enough when
+    # transclusions are stacked: the lower one sees the upper transclusion
+    # line above it (never structural), stays put, and only finds the sa-bcad
+    # once the upper one has moved away - so it moves on the NEXT pass. Each
+    # pass only moves transclusion lines upward past non-transclusion lines,
+    # so this always terminates; the cap is a safety net.
+    ls = ls0[:]
+    orig = list(range(len(ls0)))   # original line index of every current line
+    first_target = {}              # original transclusion index -> original index of sa-bcad line
+    passes = 0
+    while passes < 50:
+        passes += 1
+        trans = []
+        for i, l in enumerate(ls):
+            m = TRANS_RE.search(l)
+            if l.strip().startswith('![[') and m:
+                if a.chapter != 'all' and m.group(1) != str(a.chapter): continue
+                trans.append(i)
+        pending = {}   # target index -> [transclusion indices], in file order
+        moved_now = 0
+        for i in trans:
+            s = find_block_start(ls, i)
+            target = s if s is not None else i
+            pending.setdefault(target, []).append(i)
+            if s is not None:
+                moved_now += 1
+                first_target.setdefault(orig[i], orig[s])
+        if moved_now == 0:
+            break
+        trans_set = set(trans)
+        out, out_orig = [], []
+        for idx in range(len(ls)):
+            for t in pending.get(idx, []):
+                out.append(ls[t]); out_orig.append(orig[t])
+            if idx not in trans_set:
+                out.append(ls[idx]); out_orig.append(orig[idx])
+        ls, orig = out, out_orig
+
+    all_trans = []
+    for i, l in enumerate(ls0):
+        m = TRANS_RE.search(l)
         if l.strip().startswith('![[') and m:
             if a.chapter != 'all' and m.group(1) != str(a.chapter): continue
-            trans.append((i, "%s-%s" % (m.group(1), m.group(2))))
-
-    targets = {}   # original transclusion index -> index to insert-before
-    pending = {}   # target index -> [transclusion line text, ...], in original order
-    moved = 0
-    for i, vid in trans:
-        s = find_block_start(ls, i)
-        target = s if s is not None else i
-        targets[i] = target
-        pending.setdefault(target, []).append(ls[i])
-        if s is not None:
-            moved += 1
-
-    print("transclusions=%d  moved-before-sachad=%d  left-before-verse=%d" %
-          (len(trans), moved, len(trans) - moved))
+            all_trans.append((i, "%s-%s" % (m.group(1), m.group(2))))
+    moved = sum(1 for i, _ in all_trans if i in first_target)
+    print("transclusions=%d  moved-before-sachad=%d  left-before-verse=%d  passes=%d" %
+          (len(all_trans), moved, len(all_trans) - moved, passes))
     if a.report:
-        for i, vid in trans:
-            t = targets[i]
-            if t == i:
+        for i, vid in all_trans:
+            if i not in first_target:
                 print("  ^%-7s stays before verse (line %d)" % (vid, i + 1))
             else:
-                print("  ^%-7s moves before sa-bcad '%s...' (line %d -> %d)" %
-                      (vid, ls[t].strip()[:30], i + 1, t + 1))
+                t = first_target[i]
+                print("  ^%-7s moves before sa-bcad '%s...' (line %d -> before line %d)" %
+                      (vid, ls0[t].strip()[:30], i + 1, t + 1))
 
-    if a.apply and trans:
-        trans_idx = {i for i, _ in trans}
-        out = []
-        for idx in range(len(ls)):
-            if idx in pending:
-                out.extend(pending[idx])
-            if idx not in trans_idx:
-                out.append(ls[idx])
-        if len(ls) in pending:  # edge case: target is end-of-file
-            out.extend(pending[len(ls)])
-        open(a.commentary, 'w', encoding='utf-8').write('\n'.join(out))
+    if a.apply and moved:
+        data = '\n'.join(ls)
+        if nl != '\n':
+            data = data.replace('\n', nl)
+        # binary write: text mode on Windows would add a '\r' before every '\n'
+        open(a.commentary, 'wb').write(data.encode('utf-8'))
         open(a.commentary, encoding='utf-8').read()  # validate decode
         print("APPLIED")
 

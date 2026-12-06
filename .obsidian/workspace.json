@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "1-SOURCES/Commentaries/ཕར་ཕྱིན་ལུང་གི་སྙེ་མ།.md",
+                "file": "0-INBOX/TOCs/ལེགས་བཤད་གསེར་ཕྲེང་། ཆ་ཚང་།-toc-tree.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "ཕར་ཕྱིན་ལུང་གི་སྙེ་མ།"
+              "title": "ལེགས་བཤད་གསེར་ཕྲེང་། ཆ་ཚང་།-toc-tree"
             }
           }
         ]
@@ -96,7 +96,7 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "1-SOURCES/Commentaries/ཕར་ཕྱིན་ལུང་གི་སྙེ་མ།.md",
+                "file": "0-INBOX/TOCs/ལེགས་བཤད་གསེར་ཕྲེང་། ཆ་ཚང་།-toc-tree.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -115,7 +115,7 @@
             "state": {
               "type": "outgoing-link",
               "state": {
-                "file": "1-SOURCES/Commentaries/ཕར་ཕྱིན་ལུང་གི་སྙེ་མ།.md",
+                "file": "0-INBOX/TOCs/ལེགས་བཤད་གསེར་ཕྲེང་། ཆ་ཚང་།-toc-tree.md",
                 "linksCollapsed": false,
                 "unlinkedCollapsed": true
               },
@@ -158,7 +158,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "1-SOURCES/Commentaries/ཕར་ཕྱིན་ལུང་གི་སྙེ་མ།.md",
+                "file": "0-INBOX/TOCs/ལེགས་བཤད་གསེར་ཕྲེང་། ཆ་ཚང་།-toc-tree.md",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
@@ -182,7 +182,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 200
+    "width": 281.47991943359375
   },
   "left-ribbon": {
     "hiddenItems": {
@@ -197,16 +197,27 @@
       "gemini-scribe:Gemini Scribe: Agent Mode": false
     }
   },
-  "active": "9af78cc0245c4384",
+  "active": "15014ceefa497d3c",
   "lastOpenFiles": [
-    "1-SOURCES/Text/མངོན་རྟོགས་རྒྱན།.md",
-    "0-INBOX/temp/transclusion-review-lung-gi-snye-ma.md",
+    "0-INBOX/TOCs/ལེགས་བཤད་གསེར་ཕྲེང་། སྟོད་ཆ།-toc-qc.md",
+    "1-SOURCES/Commentaries/ལེགས་བཤད་གསེར་ཕྲེང་། ཆ་ཚང་།.md",
+    "0-INBOX/TOCs/ལེགས་བཤད་གསེར་ཕྲེང་། ཆ་ཚང་།-toc-tree.md",
+    "0-INBOX/TOCs/རྣམ་བཤད་སྙིག་རྗེན།-དཀར་ཆག-toc-tree.md",
+    "1-SOURCES/Commentaries/ཤེས་རབ་ཀྱི་ཕ་རོལ་ཏུ་ཕྱིན་པའི་མན་ངག་གི་བསྟན་བཅོས་མངོན་པར་རྟོགས་པའི་རྒྱན་ཞེས་བྱ་བའི་འགྲེལ་པ།.md",
     "1-SOURCES/Commentaries/ཕར་ཕྱིན་ལུང་གི་སྙེ་མ།.md",
+    "Untitled.base",
+    "1-SOURCES/Commentaries/ལེགས་བཤད་གསེར་ཕྲེང་། སྨད་ཆ།.md",
     "0-INBOX/TOCs/ཕར་ཕྱིན་ལུང་གི་སྙེ་མ།-toc-tree.md",
     "0-INBOX/TOCs/ཕར་ཕྱིན་ལུང་གི་སྙེ་མ།-toc-tree-anchored.md",
-    "0-INBOX/TOCs/རྣམ་བཤད་སྙིག་རྗེན།-དཀར་ཆག-toc-tree.md",
-    "0-INBOX/TOCs/ཕར་ཕྱིན་ལུང་གི་སྙེ་མ།-toc-qc.md",
     "0-INBOX/TOCs/ཕར་ཕྱིན་ལུང་གི་སྙེ་མ།-toc-qc-source.md",
+    "0-INBOX/TOCs/ཕར་ཕྱིན་ལུང་གི་སྙེ་མ།-toc-qc.md",
+    "1-SOURCES/Text/མངོན་རྟོགས་རྒྱན།.md",
+    "4-SYSTEM/Skills/transclusion/scripts/__pycache__/03_blank_before_sachad.cpython-313.pyc",
+    "4-SYSTEM/Skills/transclusion/scripts/__pycache__/02_remove_blank_before_transclusions.cpython-313.pyc",
+    "4-SYSTEM/Skills/transclusion/scripts/__pycache__/01_transclude_verses.cpython-313.pyc",
+    "4-SYSTEM/Skills/transclusion/scripts/__pycache__",
+    "0-INBOX/temp/transclusion-scripts-fix.patch",
+    "0-INBOX/temp/transclusion-review-lung-gi-snye-ma.md",
     "འདི་བཤད་པ་དངོས་ལ་གསུམ་སྟེ། བསྟན་བཅོས་ལ་འཇུག་པའི་ཡན་ལག ། ཡན་.md",
     "༄༅། །ཤེས་རབ་ཀྱི་ཕ་རོལ་ཏུ་ཕྱིན་པའི་མན་ངག་གི་བསྟན་བཅོས་མངོན་པར་རྟོགས་པའི་རྒྱན་ཞེས་.md",
     "གཉིས་པ་ལ། སཾ་སྐྲྀ་ཏ་ལ་པྲ་ཛྙཱ་ཞེས་པའི་པྲ་ནི། ཕྲལ་ཏེ་.md",
@@ -220,20 +231,9 @@
     "0-INBOX/temp/tagged-ཕར་ཕྱིན་ལུང་གི་སྙེ་མ།.md",
     "0-INBOX/temp/TOC-lung-gi-snye-ma/ingest/lung-gi-snye-ma.annotation.json",
     "0-INBOX/temp/TOC-lung-gi-snye-ma/ingest/oldnew-map.json",
-    "0-INBOX/temp/TOC-lung-gi-snye-ma/ingest/alignment.json",
-    "0-INBOX/temp/TOC-lung-gi-snye-ma/ingest",
     "4-SYSTEM/Skills/tag-inline-toc/SKILL.md",
-    "1-SOURCES/Commentaries/ལེགས་བཤད་གསེར་ཕྲེང་། སྟོད་ཆ།.md",
-    "1-SOURCES/Commentaries/ལེགས་བཤད་གསེར་ཕྲེང་། སྨད་ཆ།.md",
-    "1-SOURCES/Commentaries/ཤེས་རབ་ཀྱི་ཕ་རོལ་ཏུ་ཕྱིན་པའི་མན་ངག་གི་བསྟན་བཅོས་མངོན་པར་རྟོགས་པའི་རྒྱན་ཞེས་བྱ་བའི་འགྲེལ་པ།.md",
     "4-SYSTEM/Skills/Transclusion-rootext-into-commentaries/SKILL.md",
-    "4-SYSTEM/Skills/Transclusion-rootext-into-commentaries/scripts/03_blank_before_sachad.py",
-    "4-SYSTEM/Skills/Transclusion-rootext-into-commentaries/scripts/02_remove_blank_before_transclusions.py",
-    "4-SYSTEM/Skills/Transclusion-rootext-into-commentaries/scripts/01_transclude_verses.py",
-    "4-SYSTEM/Skills/Transclusion-rootext-into-commentaries/scripts",
     "conflict-files-obsidian-git.md",
-    "1-SOURCES/Commentaries/རྣམ་བཤད་སྙིང་རྒྱན།.md",
-    "0-INBOX/temp/toc-candidates-rnam-bshad-snying-rgyan.md",
-    "0-INBOX/temp/toc-enumerations-lung-gi-snye-ma.md"
+    "1-SOURCES/Commentaries/རྣམ་བཤད་སྙིང་རྒྱན།.md"
   ]
 }

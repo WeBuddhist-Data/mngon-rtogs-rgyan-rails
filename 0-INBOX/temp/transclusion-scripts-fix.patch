@@ -1,0 +1,290 @@
+diff -ru C:\Users\LENOVO\AppData\Local\Temp/scripts_orig/01_transclude_verses.py Skills/Transclusion-rootext-into-commentaries/scripts/01_transclude_verses.py
+--- C:\Users\LENOVO\AppData\Local\Temp/scripts_orig/01_transclude_verses.py	2026-12-05 14:40:02.763513500 +0530
++++ Skills/Transclusion-rootext-into-commentaries/scripts/01_transclude_verses.py	2026-12-05 14:40:21.049441500 +0530
+@@ -136,8 +136,30 @@
+     if best is None: return None, 0
+     return best[1], best[2]
+ 
+-BLOCK_ID_RE = re.compile(r'\^([IVXLCDM]+|\d+)-(\d+)\s*$')
+-BLOCK_ID_STRIP_RE = re.compile(r'\^(?:[IVXLCDM]+|\d+)-\d+\s*$')
++# Chapter label: digits (^1-4), upper-case Roman front matter (^I-1, ^II-3), or
++# lower-case letters for back matter (^a-1, ^b-2). Uppercase letters other
++# than Roman numerals are accepted too, so a vault-specific label never makes
++# a verse silently invisible.
++ID_LABEL = r'(?:\d+|[A-Za-z]+)'
++BLOCK_ID_RE = re.compile(r'\^(' + ID_LABEL + r')-(\d+)\s*$')
++BLOCK_ID_STRIP_RE = re.compile(r'\^' + ID_LABEL + r'(?:-\d+)?\s*$')
++TRANS_ID_RE = re.compile(r'#\^(' + ID_LABEL + r'-\d+)\]\]')
++
++def read_text(path):
++    """Read a file as text, tolerating a stray truncated final byte. Returns
++    (text_with_LF_newlines, newline) so the file can be written back with the
++    line endings it already had."""
++    raw = open(path, 'rb').read().decode('utf-8', 'replace')
++    nl = '\r\n' if '\r\n' in raw else '\n'
++    return raw.replace('\r\n', '\n'), nl
++
++def write_text(path, text, nl):
++    """Write in binary mode so Windows never translates '\\n' to '\\r\\n' on top
++    of the file's own line endings (text mode on Windows did exactly that,
++    doubling up carriage returns on every run)."""
++    data = text.replace('\n', nl) if nl != '\n' else text
++    open(path, 'wb').write(data.encode('utf-8'))
++    open(path, encoding='utf-8').read()  # validate decode
+ 
+ def roman_to_int(r):
+     vals = {'I': 1, 'V': 5, 'X': 10, 'L': 50, 'C': 100, 'D': 500, 'M': 1000}
+@@ -154,7 +176,9 @@
+     the numbered chapters, in their own Roman-numeral order."""
+     if ch.isdigit():
+         return (1, int(ch))
+-    return (0, roman_to_int(ch))
++    if ch.isupper() and all(c in 'IVXLCDM' for c in ch):
++        return (0, roman_to_int(ch))
++    return (2, ch)  # back matter (^a-1, ^b-1, ...) sorts after the chapters
+ 
+ def find_embedded_single_line(line, comm_norm, taken):
+     """Fallback for a single-line root stanza (title lines, the opening
+@@ -182,10 +206,21 @@
+     return best[1] if best else None
+ 
+ def parse_root_verses(path, chapter):
+-    lines = open(path, encoding='utf-8').read().split('\n')
++    lines = read_text(path)[0].split('\n')
+     verses = {}; cur = []
+     for ln in lines:
++        # A markdown heading is editorial structure, not a verse: its ^N-0
++        # block ID must never be read as a verse ID. Without this check the
++        # heading's ID closed off whatever untagged lines sat above it (e.g. the
++        # previous chapter's colophon) and reported them as a phantom verse
++        # ^N-0. Content IDs start at 1, so ^N-0 is never a verse either way.
++        if ln.lstrip().startswith('#'):
++            cur = []
++            continue
+         m = BLOCK_ID_RE.search(ln)
++        if m and int(m.group(2)) == 0:
++            cur = []
++            continue
+         tp = BLOCK_ID_STRIP_RE.sub('', ln).strip()
+         if tp and not tp.startswith('#') and not tp.startswith('!['):
+             cur.append(tp)
+@@ -210,14 +245,15 @@
+     a = ap.parse_args()
+ 
+     verses = parse_root_verses(a.root, a.chapter)
+-    comm_raw = open(a.commentary, encoding='utf-8').read().split('\n')
++    comm_text, comm_nl = read_text(a.commentary)
++    comm_raw = comm_text.split('\n')
+     comm_norm = [norm(x) for x in comm_raw]
+     cand_idx = build_cand_index(comm_norm)
+ 
+     existing = set()
+     for ln in comm_raw:
+         if '![[' in ln:
+-            for mm in re.finditer(r'#\^([IVXLCDM]+-\d+|\d+-\d+)\]\]', ln):
++            for mm in TRANS_ID_RE.finditer(ln):
+                 existing.add(mm.group(1))
+ 
+     insertions = []; unplaced = []; taken = set()
+@@ -250,8 +286,7 @@
+         out = comm_raw[:]
+         for li, vid in sorted(insertions, reverse=True):
+             out[li:li] = ["![[%s#^%s]]" % (a.link_base, vid)]
+-        open(a.commentary, 'w', encoding='utf-8').write('\n'.join(out))
+-        open(a.commentary, encoding='utf-8').read()  # validate decode
++        write_text(a.commentary, '\n'.join(out), comm_nl)
+         print("APPLIED %d insertions" % len(insertions))
+ 
+ if __name__ == '__main__':
+diff -ru C:\Users\LENOVO\AppData\Local\Temp/scripts_orig/02_remove_blank_before_transclusions.py Skills/Transclusion-rootext-into-commentaries/scripts/02_remove_blank_before_transclusions.py
+--- C:\Users\LENOVO\AppData\Local\Temp/scripts_orig/02_remove_blank_before_transclusions.py	2026-12-05 14:40:02.775669200 +0530
++++ Skills/Transclusion-rootext-into-commentaries/scripts/02_remove_blank_before_transclusions.py	2026-12-05 14:41:01.876115600 +0530
+@@ -96,15 +96,22 @@
+ (03_blank_before_sachad.py, which now normalizes one blank line before AND
+ after every transclusion).
+ 
+-Idempotent: running this twice does not move an already-repositioned
+-transclusion again, because the line now sitting directly above it (whatever
+-preceded the sa-bcad block) is no longer itself structural.
++Idempotent: one run repeats its pass internally until nothing moves (stacked
++transclusions need more than one pass - the lower one can only move once the
++upper one has gone), so running the script again makes no further change.
++The file's own line endings (LF or CRLF) are preserved.
+ 
+ Usage:
+   python3 02_remove_blank_before_transclusions.py --commentary <path> [--chapter N|all] --report   # dry run
+   python3 02_remove_blank_before_transclusions.py --commentary <path> [--chapter N|all] --apply
+ """
+-import re, argparse
++import re, sys, argparse
++if hasattr(sys.stdout, 'reconfigure'):
++    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
++
++# Verse transclusion: chapter label is digits (^1-4), Roman front matter
++# (^I-1) or letters for back matter (^a-1).
++TRANS_RE = re.compile(r'#\^(\d+|[A-Za-z]+)-(\d+)\]\]')
+ 
+ ORD = ['དང་པོ','གཉིས་པ','གསུམ་པ','བཞི་པ','ལྔ་པ','དྲུག་པ','བདུན་པ','བརྒྱད་པ','དགུ་པ','བཅུ་པ']
+ CONNECTORS = ['དེའི་རྗེས་སུ།','དེའི་འཐད་པར།','དེའི་འཐད་པ་ནི།']
+@@ -212,48 +219,72 @@
+     ap.add_argument('--apply', action='store_true')
+     a = ap.parse_args()
+ 
+-    ls = open(a.commentary, 'rb').read().decode('utf-8', 'replace').split('\n')
+-
+-    trans = []  # (original index, vid)
+-    for i, l in enumerate(ls):
+-        m = re.search(r'#\^([IVXLCDM]+|\d+)-(\d+)\]\]', l)
++    raw = open(a.commentary, 'rb').read().decode('utf-8', 'replace')
++    nl = '\r\n' if '\r\n' in raw else '\n'
++    ls0 = raw.replace('\r\n', '\n').split('\n')
++
++    # Run passes until nothing moves. A single pass is not enough when
++    # transclusions are stacked: the lower one sees the upper transclusion
++    # line above it (never structural), stays put, and only finds the sa-bcad
++    # once the upper one has moved away - so it moves on the NEXT pass. Each
++    # pass only moves transclusion lines upward past non-transclusion lines,
++    # so this always terminates; the cap is a safety net.
++    ls = ls0[:]
++    orig = list(range(len(ls0)))   # original line index of every current line
++    first_target = {}              # original transclusion index -> original index of sa-bcad line
++    passes = 0
++    while passes < 50:
++        passes += 1
++        trans = []
++        for i, l in enumerate(ls):
++            m = TRANS_RE.search(l)
++            if l.strip().startswith('![[') and m:
++                if a.chapter != 'all' and m.group(1) != str(a.chapter): continue
++                trans.append(i)
++        pending = {}   # target index -> [transclusion indices], in file order
++        moved_now = 0
++        for i in trans:
++            s = find_block_start(ls, i)
++            target = s if s is not None else i
++            pending.setdefault(target, []).append(i)
++            if s is not None:
++                moved_now += 1
++                first_target.setdefault(orig[i], orig[s])
++        if moved_now == 0:
++            break
++        trans_set = set(trans)
++        out, out_orig = [], []
++        for idx in range(len(ls)):
++            for t in pending.get(idx, []):
++                out.append(ls[t]); out_orig.append(orig[t])
++            if idx not in trans_set:
++                out.append(ls[idx]); out_orig.append(orig[idx])
++        ls, orig = out, out_orig
++
++    all_trans = []
++    for i, l in enumerate(ls0):
++        m = TRANS_RE.search(l)
+         if l.strip().startswith('![[') and m:
+             if a.chapter != 'all' and m.group(1) != str(a.chapter): continue
+-            trans.append((i, "%s-%s" % (m.group(1), m.group(2))))
+-
+-    targets = {}   # original transclusion index -> index to insert-before
+-    pending = {}   # target index -> [transclusion line text, ...], in original order
+-    moved = 0
+-    for i, vid in trans:
+-        s = find_block_start(ls, i)
+-        target = s if s is not None else i
+-        targets[i] = target
+-        pending.setdefault(target, []).append(ls[i])
+-        if s is not None:
+-            moved += 1
+-
+-    print("transclusions=%d  moved-before-sachad=%d  left-before-verse=%d" %
+-          (len(trans), moved, len(trans) - moved))
++            all_trans.append((i, "%s-%s" % (m.group(1), m.group(2))))
++    moved = sum(1 for i, _ in all_trans if i in first_target)
++    print("transclusions=%d  moved-before-sachad=%d  left-before-verse=%d  passes=%d" %
++          (len(all_trans), moved, len(all_trans) - moved, passes))
+     if a.report:
+-        for i, vid in trans:
+-            t = targets[i]
+-            if t == i:
++        for i, vid in all_trans:
++            if i not in first_target:
+                 print("  ^%-7s stays before verse (line %d)" % (vid, i + 1))
+             else:
+-                print("  ^%-7s moves before sa-bcad '%s...' (line %d -> %d)" %
+-                      (vid, ls[t].strip()[:30], i + 1, t + 1))
+-
+-    if a.apply and trans:
+-        trans_idx = {i for i, _ in trans}
+-        out = []
+-        for idx in range(len(ls)):
+-            if idx in pending:
+-                out.extend(pending[idx])
+-            if idx not in trans_idx:
+-                out.append(ls[idx])
+-        if len(ls) in pending:  # edge case: target is end-of-file
+-            out.extend(pending[len(ls)])
+-        open(a.commentary, 'w', encoding='utf-8').write('\n'.join(out))
++                t = first_target[i]
++                print("  ^%-7s moves before sa-bcad '%s...' (line %d -> before line %d)" %
++                      (vid, ls0[t].strip()[:30], i + 1, t + 1))
++
++    if a.apply and moved:
++        data = '\n'.join(ls)
++        if nl != '\n':
++            data = data.replace('\n', nl)
++        # binary write: text mode on Windows would add a '\r' before every '\n'
++        open(a.commentary, 'wb').write(data.encode('utf-8'))
+         open(a.commentary, encoding='utf-8').read()  # validate decode
+         print("APPLIED")
+ 
+diff -ru C:\Users\LENOVO\AppData\Local\Temp/scripts_orig/03_blank_before_sachad.py Skills/Transclusion-rootext-into-commentaries/scripts/03_blank_before_sachad.py
+--- C:\Users\LENOVO\AppData\Local\Temp/scripts_orig/03_blank_before_sachad.py	2026-12-05 14:40:02.762506500 +0530
++++ Skills/Transclusion-rootext-into-commentaries/scripts/03_blank_before_sachad.py	2026-12-05 14:41:01.785108000 +0530
+@@ -23,16 +23,22 @@
+ or very end of the file gets no leading/trailing blank (there is nothing on
+ that side to separate it from).
+ 
+-Idempotent: running this twice makes no further changes.
++Idempotent: running this twice makes no further changes. The file's own line
++endings (LF or CRLF) are preserved.
+ 
+ Usage:
+   python3 03_blank_before_sachad.py --commentary <path>          # dry run
+   python3 03_blank_before_sachad.py --commentary <path> --apply
+ """
+-import re, argparse
++import re, sys, argparse
++if hasattr(sys.stdout, 'reconfigure'):
++    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
++
++# Chapter label: digits (^1-4), Roman front matter (^I-1), letters for back matter (^a-1).
++TRANS_RE = re.compile(r'#\^(\d+|[A-Za-z]+)-(\d+)\]\]')
+ 
+ def is_trans(line):
+-    return bool(line.strip().startswith('![[') and re.search(r'#\^([IVXLCDM]+|\d+)-(\d+)\]\]', line))
++    return bool(line.strip().startswith('![[') and TRANS_RE.search(line))
+ 
+ def main():
+     ap = argparse.ArgumentParser()
+@@ -41,7 +47,8 @@
+     a = ap.parse_args()
+ 
+     raw = open(a.commentary, 'rb').read().decode('utf-8', 'replace')
+-    ls = raw.split('\n')
++    nl = '\r\n' if '\r\n' in raw else '\n'
++    ls = raw.replace('\r\n', '\n').split('\n')
+     n = len(ls)
+ 
+     out = []
+@@ -82,7 +89,11 @@
+     print("blank lines added before: %d   added after: %d   collapsed: %d" %
+           (added_before, added_after, collapsed))
+     if a.apply:
+-        open(a.commentary, 'w', encoding='utf-8').write('\n'.join(out))
++        data = '\n'.join(out)
++        if nl != '\n':
++            data = data.replace('\n', nl)
++        # binary write: text mode on Windows would add a '\r' before every '\n'
++        open(a.commentary, 'wb').write(data.encode('utf-8'))
+         open(a.commentary, encoding='utf-8').read()  # validate decode
+         print("APPLIED")
+ 
