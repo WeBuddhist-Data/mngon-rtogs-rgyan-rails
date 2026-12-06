@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "0-INBOX/TOCs/ལེགས་བཤད་གསེར་ཕྲེང་། ཆ་ཚང་།-toc-tree.md",
+                "file": "1-SOURCES/Commentaries/མངོན་རྟོགས་རྒྱན་གྱི་འགྲེལ་པ།.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "ལེགས་བཤད་གསེར་ཕྲེང་། ཆ་ཚང་།-toc-tree"
+              "title": "མངོན་རྟོགས་རྒྱན་གྱི་འགྲེལ་པ།"
             }
           }
         ]
@@ -80,7 +80,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 200
+    "width": 326.1922264099121
   },
   "right": {
     "id": "08fb4a0a47ab3b49",
@@ -96,7 +96,7 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "0-INBOX/TOCs/ལེགས་བཤད་གསེར་ཕྲེང་། ཆ་ཚང་།-toc-tree.md",
+                "file": "1-SOURCES/Commentaries/མངོན་རྟོགས་རྒྱན་གྱི་འགྲེལ་པ།.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -115,7 +115,7 @@
             "state": {
               "type": "outgoing-link",
               "state": {
-                "file": "0-INBOX/TOCs/ལེགས་བཤད་གསེར་ཕྲེང་། ཆ་ཚང་།-toc-tree.md",
+                "file": "1-SOURCES/Commentaries/མངོན་རྟོགས་རྒྱན་གྱི་འགྲེལ་པ།.md",
                 "linksCollapsed": false,
                 "unlinkedCollapsed": true
               },
@@ -158,7 +158,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "0-INBOX/TOCs/ལེགས་བཤད་གསེར་ཕྲེང་། ཆ་ཚང་།-toc-tree.md",
+                "file": "1-SOURCES/Commentaries/མངོན་རྟོགས་རྒྱན་གྱི་འགྲེལ་པ།.md",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
@@ -182,7 +182,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 281.47991943359375
+    "width": 218.3485107421875
   },
   "left-ribbon": {
     "hiddenItems": {
@@ -199,11 +199,13 @@
   },
   "active": "15014ceefa497d3c",
   "lastOpenFiles": [
-    "0-INBOX/TOCs/ལེགས་བཤད་གསེར་ཕྲེང་། སྟོད་ཆ།-toc-qc.md",
+    "1-SOURCES/Text/མངོན་རྟོགས་རྒྱན།.md",
+    "1-SOURCES/Commentaries/མངོན་རྟོགས་རྒྱན་གྱི་འགྲེལ་པ།.md",
     "1-SOURCES/Commentaries/ལེགས་བཤད་གསེར་ཕྲེང་། ཆ་ཚང་།.md",
+    "0-INBOX/transclusion-report-legs-bshad-gser-phreng.md",
     "0-INBOX/TOCs/ལེགས་བཤད་གསེར་ཕྲེང་། ཆ་ཚང་།-toc-tree.md",
+    "0-INBOX/TOCs/ལེགས་བཤད་གསེར་ཕྲེང་། སྟོད་ཆ།-toc-qc.md",
     "0-INBOX/TOCs/རྣམ་བཤད་སྙིག་རྗེན།-དཀར་ཆག-toc-tree.md",
-    "1-SOURCES/Commentaries/ཤེས་རབ་ཀྱི་ཕ་རོལ་ཏུ་ཕྱིན་པའི་མན་ངག་གི་བསྟན་བཅོས་མངོན་པར་རྟོགས་པའི་རྒྱན་ཞེས་བྱ་བའི་འགྲེལ་པ།.md",
     "1-SOURCES/Commentaries/ཕར་ཕྱིན་ལུང་གི་སྙེ་མ།.md",
     "Untitled.base",
     "1-SOURCES/Commentaries/ལེགས་བཤད་གསེར་ཕྲེང་། སྨད་ཆ།.md",
@@ -211,7 +213,6 @@
     "0-INBOX/TOCs/ཕར་ཕྱིན་ལུང་གི་སྙེ་མ།-toc-tree-anchored.md",
     "0-INBOX/TOCs/ཕར་ཕྱིན་ལུང་གི་སྙེ་མ།-toc-qc-source.md",
     "0-INBOX/TOCs/ཕར་ཕྱིན་ལུང་གི་སྙེ་མ།-toc-qc.md",
-    "1-SOURCES/Text/མངོན་རྟོགས་རྒྱན།.md",
     "4-SYSTEM/Skills/transclusion/scripts/__pycache__/03_blank_before_sachad.cpython-313.pyc",
     "4-SYSTEM/Skills/transclusion/scripts/__pycache__/02_remove_blank_before_transclusions.cpython-313.pyc",
     "4-SYSTEM/Skills/transclusion/scripts/__pycache__/01_transclude_verses.cpython-313.pyc",
@@ -233,7 +234,6 @@
     "0-INBOX/temp/TOC-lung-gi-snye-ma/ingest/oldnew-map.json",
     "4-SYSTEM/Skills/tag-inline-toc/SKILL.md",
     "4-SYSTEM/Skills/Transclusion-rootext-into-commentaries/SKILL.md",
-    "conflict-files-obsidian-git.md",
-    "1-SOURCES/Commentaries/རྣམ་བཤད་སྙིང་རྒྱན།.md"
+    "conflict-files-obsidian-git.md"
   ]
 }

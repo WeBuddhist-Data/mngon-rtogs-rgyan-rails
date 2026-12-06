@@ -1,7 +1,7 @@
 ---
 registered_id: gser-phreng-stod
-source_file: "1-SOURCES/Commentaries/ལེགས་བཤད་གསེར་ཕྲེང་། སྟོད་ཆ།.md"
-extracted_from: "1-SOURCES/Commentaries/ལེགས་བཤད་གསེར་ཕྲེང་། སྟོད་ཆ།.md — every heading (^…-0) of the working copy of 2026-12-05 (volume 1 + volume 2 སྨད་ཆ། appended from line 8417)"
+source_file: 1-SOURCES/Commentaries/ལེགས་བཤད་གསེར་ཕྲེང་། ཆ་ཚང་།.md
+extracted_from: 1-SOURCES/Commentaries/ལེགས་བཤད་གསེར་ཕྲེང་། ཆ་ཚང་།.md — every heading (^…-0) of the working copy of 2026-12-05 (volume 1 + volume 2 སྨད་ཆ། appended from line 8417)
 skill: commentary-toc-extract
 stage: toc-tree
 date: 2026-12-05
@@ -11,7 +11,8 @@ frame_entries: 8
 max_depth: 30
 pointers: none
 status: draft
-qc_reports: ["ལེགས་བཤད་གསེར་ཕྲེང་། སྟོད་ཆ།-toc-qc.md"]
+qc_reports:
+  - ལེགས་བཤད་གསེར་ཕྲེང་། སྟོད་ཆ།-toc-qc.md
 ---
 
 ## དཀར་ཆག / Table of Contents
